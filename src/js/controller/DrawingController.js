@@ -85,6 +85,9 @@
       this.onUserSettingsChange_.bind(this)
     );
     $.subscribe(Events.FRAME_SIZE_CHANGED, this.onFrameSizeChange_.bind(this));
+    $.subscribe(Events.PEN_SIZE_CHANGED, this.onPenPropertyChanged_.bind(this));
+    $.subscribe(Events.PRIMARY_COLOR_SELECTED, this.onPenPropertyChanged_.bind(this));
+    $.subscribe(Events.SECONDARY_COLOR_SELECTED, this.onPenPropertyChanged_.bind(this));
 
     var shortcuts = pskl.service.keyboard.Shortcuts;
     pskl.app.shortcutService.registerShortcut(
@@ -204,6 +207,31 @@
     this.compositeRenderer.setZoom(this.calculateZoom_());
     this.compositeRenderer.setOffset(0, 0);
     $.publish(Events.ZOOM_CHANGED);
+  };
+
+  /**
+   * @private
+   * Handler for pen property changes (size, color)
+   * Updates the highlighted pixel preview if mouse is over canvas
+   */
+  ns.DrawingController.prototype.onPenPropertyChanged_ = function () {
+    if (
+      !this.isClicked &&
+      this._clientX !== undefined &&
+      this._clientY !== undefined
+    ) {
+      var containerRect = this.container.getBoundingClientRect();
+      var isOverCanvas =
+        this._clientX >= containerRect.left &&
+        this._clientX <= containerRect.right &&
+        this._clientY >= containerRect.top &&
+        this._clientY <= containerRect.bottom;
+
+      if (isOverCanvas) {
+        var fakeEvent = { shiftKey: false, ctrlKey: false, metaKey: false };
+        this.moveTool_(this._clientX, this._clientY, fakeEvent);
+      }
+    }
   };
 
   ns.DrawingController.prototype.onTouchstart_ = function (event) {
