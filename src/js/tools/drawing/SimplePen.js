@@ -59,9 +59,6 @@
 
   ns.SimplePen.prototype.draw = function (color, col, row, frame, overlay) {
     overlay.setPixel(col, row, color);
-    if (color === Constants.TRANSPARENT_COLOR) {
-      frame.setPixel(col, row, color);
-    }
     this.pixels.push({
       col: col,
       row: row,
@@ -129,9 +126,7 @@
   };
 
   ns.SimplePen.prototype.setPixelsToFrame_ = function (frame, pixels, color) {
-    pixels.forEach(function (pixel) {
-      frame.setPixel(pixel.col, pixel.row, pixel.color);
-    });
+    frame.setPixelsBatch(pixels);
   };
 
   ns.SimplePen.prototype.resetUsedPixels_ = function () {

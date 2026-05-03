@@ -62,26 +62,29 @@
     col,
     row
   ) {
+    var size = this.supportsDynamicPenSize()
+      ? pskl.app.penSizeService.getPenSize()
+      : 1;
+
     if (
       !isNaN(this.highlightedPixelCol) &&
       !isNaN(this.highlightedPixelRow) &&
-      (this.highlightedPixelRow != row || this.highlightedPixelCol != col)
+      (this.highlightedPixelRow != row ||
+        this.highlightedPixelCol != col ||
+        this.lastHighlightedSize_ != size)
     ) {
-      // Clean the previously highlighted pixel:
       overlay.clear();
     }
 
     var frameColor = pskl.utils.intToColor(frame.getPixel(col, row));
     var highlightColor = this.getHighlightColor_(frameColor);
-    var size = this.supportsDynamicPenSize()
-      ? pskl.app.penSizeService.getPenSize()
-      : 1;
     pskl.PixelUtils.resizePixel(col, row, size).forEach(function (point) {
       overlay.setPixel(point[0], point[1], highlightColor);
     });
 
     this.highlightedPixelCol = col;
     this.highlightedPixelRow = row;
+    this.lastHighlightedSize_ = size;
   };
 
   ns.BaseTool.prototype.getHighlightColor_ = function (frameColor) {

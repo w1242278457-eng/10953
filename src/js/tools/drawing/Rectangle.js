@@ -33,6 +33,7 @@
       row
     );
 
+    var pixels = [];
     for (var x = rectangle.x0; x <= rectangle.x1; x++) {
       for (var y = rectangle.y0; y <= rectangle.y1; y++) {
         if (
@@ -41,8 +42,18 @@
           y > rectangle.y1 - penSize ||
           y < rectangle.y0 + penSize
         ) {
-          targetFrame.setPixel(x, y, color);
+          pixels.push({ col: x, row: y, color: color });
         }
+      }
+    }
+
+    if (pixels.length > 0) {
+      if (targetFrame.setPixelsBatch) {
+        targetFrame.setPixelsBatch(pixels);
+      } else {
+        pixels.forEach(function (pixel) {
+          targetFrame.setPixel(pixel.col, pixel.row, pixel.color);
+        });
       }
     }
   };
