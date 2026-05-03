@@ -20,15 +20,25 @@
    * @override
    */
   ns.Circle.prototype.draw = function (col, row, color, targetFrame, penSize) {
-    this.getCirclePixels_(
+    var pixels = this.getCirclePixels_(
       this.startCol,
       this.startRow,
       col,
       row,
       penSize
-    ).forEach(function (point) {
-      targetFrame.setPixel(point[0], point[1], color);
+    ).map(function (point) {
+      return { col: point[0], row: point[1], color: color };
     });
+
+    if (pixels.length > 0) {
+      if (targetFrame.setPixelsBatch) {
+        targetFrame.setPixelsBatch(pixels);
+      } else {
+        pixels.forEach(function (pixel) {
+          targetFrame.setPixel(pixel.col, pixel.row, pixel.color);
+        });
+      }
+    }
   };
 
   ns.Circle.prototype.getCirclePixels_ = function (x0, y0, x1, y1, penSize) {

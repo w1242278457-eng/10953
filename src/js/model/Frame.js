@@ -130,6 +130,29 @@
     }
   };
 
+  ns.Frame.prototype.setPixelsBatch = function (pixels) {
+    var hasChanges = false;
+    var transparentColorInt = pskl.utils.colorToInt(Constants.TRANSPARENT_COLOR);
+
+    for (var i = 0, l = pixels.length; i < l; i++) {
+      var pixel = pixels[i];
+      if (this.containsPixel(pixel.col, pixel.row)) {
+        var index = pixel.row * this.width + pixel.col;
+        var p = this.pixels[index];
+        var color = pskl.utils.colorToInt(pixel.color);
+
+        if (p !== color) {
+          this.pixels[index] = color || transparentColorInt;
+          hasChanges = true;
+        }
+      }
+    }
+
+    if (hasChanges) {
+      this.version++;
+    }
+  };
+
   ns.Frame.prototype.getPixel = function (x, y) {
     if (this.containsPixel(x, y)) {
       return this.pixels[y * this.width + x];

@@ -120,50 +120,64 @@
       );
     }
 
+    var pixels = [];
+    var halfPenSize = Math.floor(penSize / 2);
+    var ceilPenSize = Math.ceil(penSize / 2);
+
     //draw the square ends of the line
     pskl.PixelUtils.resizePixel(
       linePixels[0].col,
       linePixels[0].row,
       penSize
     ).forEach(function (point) {
-      targetFrame.setPixel(point[0], point[1], color);
+      pixels.push({ col: point[0], row: point[1], color: color });
     });
     pskl.PixelUtils.resizePixel(
       linePixels[linePixels.length - 1].col,
       linePixels[linePixels.length - 1].row,
       penSize
     ).forEach(function (point) {
-      targetFrame.setPixel(point[0], point[1], color);
+      pixels.push({ col: point[0], row: point[1], color: color });
     });
 
     //for each step along the line, draw an x centered on that pixel of size penSize
     linePixels.forEach(function (point) {
       for (var i = 0; i < penSize; i++) {
-        targetFrame.setPixel(
-          point.col - Math.floor(penSize / 2) + i,
-          point.row - Math.floor(penSize / 2) + i,
-          color
-        );
-        targetFrame.setPixel(
-          point.col - Math.floor(penSize / 2) + i,
-          point.row + Math.ceil(penSize / 2) - i - 1,
-          color
-        );
+        pixels.push({
+          col: point.col - halfPenSize + i,
+          row: point.row - halfPenSize + i,
+          color: color
+        });
+        pixels.push({
+          col: point.col - halfPenSize + i,
+          row: point.row + ceilPenSize - i - 1,
+          color: color
+        });
         //draw an additional x directly next to the first to prevent unwanted dithering
         if (i !== 0) {
-          targetFrame.setPixel(
-            point.col - Math.floor(penSize / 2) + i,
-            point.row - Math.floor(penSize / 2) + i - 1,
-            color
-          );
-          targetFrame.setPixel(
-            point.col - Math.floor(penSize / 2) + i,
-            point.row + Math.ceil(penSize / 2) - i,
-            color
-          );
+          pixels.push({
+            col: point.col - halfPenSize + i,
+            row: point.row - halfPenSize + i - 1,
+            color: color
+          });
+          pixels.push({
+            col: point.col - halfPenSize + i,
+            row: point.row + ceilPenSize - i,
+            color: color
+          });
         }
       }
     });
+
+    if (pixels.length > 0) {
+      if (targetFrame.setPixelsBatch) {
+        targetFrame.setPixelsBatch(pixels);
+      } else {
+        pixels.forEach(function (pixel) {
+          targetFrame.setPixel(pixel.col, pixel.row, pixel.color);
+        });
+      }
+    }
   };
 
   ns.Stroke.prototype.replay = function (frame, replayData) {
