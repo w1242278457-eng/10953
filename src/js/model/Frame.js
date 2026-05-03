@@ -131,18 +131,39 @@
   };
 
   ns.Frame.prototype.setPixelsBatch = function (pixels) {
+    if (!pixels || pixels.length === 0) {
+      return;
+    }
+
     var hasChanges = false;
     var transparentColorInt = pskl.utils.colorToInt(Constants.TRANSPARENT_COLOR);
+    var width = this.width;
+    var height = this.height;
+    var framePixels = this.pixels;
+
+    var cachedColor = null;
+    var cachedColorStr = null;
 
     for (var i = 0, l = pixels.length; i < l; i++) {
       var pixel = pixels[i];
-      if (this.containsPixel(pixel.col, pixel.row)) {
-        var index = pixel.row * this.width + pixel.col;
-        var p = this.pixels[index];
-        var color = pskl.utils.colorToInt(pixel.color);
+      var col = pixel.col;
+      var row = pixel.row;
+
+      if (col >= 0 && row >= 0 && col < width && row < height) {
+        var index = row * width + col;
+        var p = framePixels[index];
+
+        var color;
+        if (pixel.color === cachedColorStr) {
+          color = cachedColor;
+        } else {
+          color = pskl.utils.colorToInt(pixel.color);
+          cachedColorStr = pixel.color;
+          cachedColor = color;
+        }
 
         if (p !== color) {
-          this.pixels[index] = color || transparentColorInt;
+          framePixels[index] = color || transparentColorInt;
           hasChanges = true;
         }
       }
